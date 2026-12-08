@@ -57,7 +57,7 @@ struct client_persistant_t {
 
     //! Maximum carry ammo capacities.
     struct {
-        //! Pistol Bullets.
+        //! 9MM Pistol Bullets.
         int32_t pistol = 0;
         //! Rifle Bullets.
         int32_t rifle = 0;

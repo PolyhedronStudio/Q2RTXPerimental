@@ -7,7 +7,6 @@
 ********************************************************************/
 #pragma once
 
-#include "shared/shared.h"
 
 // Forward declarations for ServerGame callbacks.
 struct svg_item_edict_t;
@@ -38,7 +37,8 @@ typedef enum gitem_tag_e {
 
 	// Weapon Types:
 	ITEM_TAG_WEAPON_FISTS,
-	ITEM_TAG_WEAPON_PISTOL
+	ITEM_TAG_WEAPON_PISTOL_GLOCK19,
+	ITEM_TAG_WEAPON_PISTOL_BERETTA92,
 } gitem_tag_t;
 
 /**
@@ -53,7 +53,8 @@ typedef enum gitem_tag_e {
 *	Weapon indices for weapons (indicates model index).
 **/
 #define WEAP_FISTS				1
-#define WEAP_PISTOL				2
+#define WEAP_PISTOL_GLOCK19		2
+#define WEAP_PISTOL_BERETTA92	3
 
 /**
 *	@brief	The 7 weapon categories for HUD selection and input routing.
@@ -103,6 +104,8 @@ typedef struct sg_item_s {
 
 	//! Client Side Info:
 	const char	*icon;
+	//! Path: Weapon selection HUD menu icon image (e.g. "pics/hud/_hud_wpbar00_fists.tga").
+	const char	*weaponbar_icon;
 	//! For printing on 'pickup'.
 	const char	*pickup_name;
 	//! Number of digits to display by icon.

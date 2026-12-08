@@ -39,8 +39,10 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 //void Weapon_Shotgun(svg_base_edict_t *ent);
 void Weapon_Fists( svg_base_edict_t *ent, const bool processUserInputOnly );
 void Weapon_Fists_Precached( const gitem_t *item );
-void Weapon_Pistol( svg_base_edict_t *ent, const bool processUserInputOnly );
-void Weapon_Pistol_Precached( const gitem_t *item );
+void Weapon_Pistol_Glock19( svg_base_edict_t *ent, const bool processUserInputOnly );
+void Weapon_Pistol_Glock19_Precached( const gitem_t *item );
+void Weapon_Pistol_Beretta92( svg_base_edict_t *ent, const bool processUserInputOnly );
+void Weapon_Pistol_Beretta92_Precached( const gitem_t *item );
 //void Weapon_SuperShotgun(svg_base_edict_t *ent);
 //void Weapon_Machinegun(svg_base_edict_t *ent);
 //void Weapon_Chaingun(svg_base_edict_t *ent);
@@ -54,7 +56,8 @@ void Weapon_Pistol_Precached( const gitem_t *item );
 
 // for passing into *info member of gitem_t.
 extern weapon_item_info_t fistsItemInfo;
-extern weapon_item_info_t pistolItemInfo;
+extern weapon_item_info_t pistolGlock19ItemInfo;
+extern weapon_item_info_t pistolBeretta92ItemInfo;
 
 
 static constexpr int32_t HEALTH_IGNORE_MAX = 1;
@@ -717,14 +720,23 @@ void SVG_InitItems( void ) {
 			it->weaponthink = Weapon_Fists;
 			it->info = &fistsItemInfo;
 		}
-		// Weapon: Pistol.
-		else if ( !Q_stricmp( it->classname, "weapon_pistol" ) ) {
-			it->precached = Weapon_Pistol_Precached;
+		// Weapon: Pistol(Glock 19)
+		else if ( !Q_stricmp( it->classname, "weapon_pistol_glock19" ) ) {
+			it->precached = Weapon_Pistol_Glock19_Precached;
 			it->pickup = SVG_Player_Weapon_Pickup;
 			it->use = SVG_Player_Weapon_Use;
 			it->drop = SVG_Player_Weapon_Drop;
-			it->weaponthink = Weapon_Pistol;
-			it->info = &pistolItemInfo;
+			it->weaponthink = Weapon_Pistol_Glock19;
+			it->info = &pistolGlock19ItemInfo;
+		}
+		// Weapon: Beretta 92.
+		else if ( !Q_stricmp( it->classname, "weapon_pistol_beretta92" ) ) {
+			it->precached = Weapon_Pistol_Beretta92_Precached;
+			it->pickup = SVG_Player_Weapon_Pickup;
+			it->use = SVG_Player_Weapon_Use;
+			it->drop = SVG_Player_Weapon_Drop;
+			it->weaponthink = Weapon_Pistol_Beretta92;
+			it->info = &pistolBeretta92ItemInfo;
 		}
 		// Ammo items.
 		else if ( ( it->flags & ITEM_FLAG_AMMO ) != 0 ) {

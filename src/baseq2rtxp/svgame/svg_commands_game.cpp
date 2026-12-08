@@ -103,6 +103,9 @@ void SVG_Command_Give_f(svg_base_edict_t *ent)
             if (!(it->flags & ITEM_FLAG_WEAPON))
                 continue;
             ent->client->pers.inventory[i] += 1;
+			if ( it->weapon_index > 0 && it->weapon_index < MAX_ITEMS && ent->client->pers.weapon_clip_ammo[ it->weapon_index ] <= 0 ) {
+				ent->client->pers.weapon_clip_ammo[ it->weapon_index ] = it->clip_capacity;
+			}
         }
         if (!give_all)
             return;
@@ -163,15 +166,21 @@ void SVG_Command_Give_f(svg_base_edict_t *ent)
         return;
     }
 
-    it = SVG_Item_FindByPickupName(name);
-    if (!it) {
-        name = gi.argv(1);
-        it = SVG_Item_FindByPickupName(name);
-        if (!it) {
-            gi.cprintf(ent, PRINT_HIGH, "unknown item\n");
-            return;
-        }
-    }
+	it = SVG_Item_FindByClassName( name );
+	if ( !it ) {
+		it = SVG_Item_FindByPickupName( name );
+	}
+	if ( !it ) {
+		name = gi.argv( 1 );
+		it = SVG_Item_FindByClassName( name );
+		if ( !it ) {
+			it = SVG_Item_FindByPickupName( name );
+		}
+		if ( !it ) {
+			gi.cprintf( ent, PRINT_HIGH, "unknown item\n" );
+			return;
+		}
+	}
 
     if (!it->pickup) {
         gi.cprintf(ent, PRINT_HIGH, "non-pickup item\n");
@@ -533,7 +542,7 @@ void SVG_Command_WeapPrev_f(svg_base_edict_t *ent)
         if (!(it->flags & ITEM_FLAG_WEAPON))
             continue;
         it->use(ent, it);
-        if (cl->pers.weapon == it)
+        if (cl->pers.weapon == it || cl->newweapon == it)
             return; // successful
     }
 }
@@ -575,7 +584,7 @@ void SVG_Command_WeapNext_f(svg_base_edict_t *ent)
         if (!(it->flags & ITEM_FLAG_WEAPON))
             continue;
         it->use(ent, it);
-        if (cl->pers.weapon == it)
+        if (cl->pers.weapon == it || cl->newweapon == it)
             return; // successful
     }
 }

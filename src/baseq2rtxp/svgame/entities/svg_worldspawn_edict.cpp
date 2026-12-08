@@ -235,8 +235,10 @@ DEFINE_MEMBER_CALLBACK_SPAWN( svg_worldspawn_edict_t, onSpawn )( svg_worldspawn_
     //gi.imageindex("help");
     //gi.imageindex("field_3");
 
-    SVG_PrecacheItem( SVG_Item_FindByPickupName( "Fists" ) );
-    SVG_PrecacheItem( SVG_Item_FindByPickupName( "Pistol" ) );
+    // Precache weapon item data and skeletal viewmodel animations for all player weapons.
+    SVG_PrecacheItem( SVG_Item_FindByClassName( "weapon_fists" ) );
+    SVG_PrecacheItem( SVG_Item_FindByClassName( "weapon_pistol_glock19" ) );
+    SVG_PrecacheItem( SVG_Item_FindByClassName( "weapon_pistol_beretta92" ) );
 
 	// <Q2RTXP>: Client already knows it has to precache these sounds.
     //// HUD Chat.

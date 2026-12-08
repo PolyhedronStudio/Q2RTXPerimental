@@ -5145,7 +5145,7 @@
 }
 // entity 59
 {
-"classname" "weapon_pistol"
+"classname" "weapon_pistol_glock19"
 "origin" "-542 -502 36"
 "angle" "90"
 }

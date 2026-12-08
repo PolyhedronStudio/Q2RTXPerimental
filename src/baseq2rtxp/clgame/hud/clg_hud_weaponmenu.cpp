@@ -296,8 +296,16 @@ cmdreg_t clg_weaponbar_cmds[] = {
 	{ nullptr, nullptr }
 };
 
+
+
 /**
+* 
+* 
+* 
 *	Rapid fade-in / fade-out easing duration for the weapon selector bar and category dropdowns.
+* 
+* 
+* 
 **/
 //! Rapid ease duration (120ms) so menu transitions feel smooth yet responsive and immediate.
 static constexpr QMTime WEAPON_MENU_EASE_DURATION = 120_ms;
@@ -379,8 +387,16 @@ struct clg_weapon_menu_fader_t {
 	}
 };
 
+
+
 /**
+* 
+* 
+* 
 *	Weapon selector menu internal state.
+* 
+* 
+* 
 **/
 struct clg_weapon_menu_state_t {
 	//! True when the HUD selector overlay is active and intercepting menu input.
@@ -404,52 +420,55 @@ static clg_weapon_menu_state_t s_wpn_menu = {};
 
 //! Category display titles matching indices 1..7.
 static const char *s_categoryNames[ WEAPON_CATEGORY_COUNT + 1 ] = {
+	//"",
+	//"1. MELEE",
+	//"2. PISTOLS",
+	//"3. SMG",
+	//"4. RIFLES",
+	//"5. GRENADES",
+	//"6. EXPLOSIVES",
+	//"7. OTHER"
 	"",
-	"1. MELEE",
-	"2. PISTOLS",
-	"3. SMG",
-	"4. RIFLES",
-	"5. GRENADES",
-	"6. EXPLOSIVES",
-	"7. OTHER"
+	"1. ",
+	"2. ",
+	"3. ",
+	"4. ",
+	"5. ",
+	"6. ",
+	"7. "
 };
 
 /**
-*	Palette Definitions:
-*	Primary HL1 Orange: #df7126 (223, 113, 38)
-*	Warning Red:        #d95763 (217, 87, 99)
-**/
-// For owned and inactive inventory items, we use a more opaque background and stroke to indicate availability.
-static constexpr uint32_t COLOR_WEAPON_BAR_ORANGE_BRIGHT	= MakeColor( 255, 175, 75, 255 );
-static constexpr uint32_t COLOR_WEAPON_BAR_ORANGE_BASE		= MakeColor( 210, 125, 44, 220 );
-static constexpr uint32_t COLOR_WEAPON_BAR_ORANGE_GLOW		= MakeColor( 210, 125, 44, 180 );
-static constexpr uint32_t COLOR_WEAPON_BAR_ORANGE_DIM		= MakeColor( 210, 125, 44, 120 );
-static constexpr uint32_t COLOR_WEAPON_BAR_ORANGE_BG		= MakeColor( 35, 18, 8, 220 );
-static constexpr uint32_t COLOR_WEAPON_BAR_ORANGE_BG_DIM	= MakeColor( 25, 16, 10, 160 );
-// For unowned weapons, we use a more translucent background and stroke to indicate unavailability.
-static constexpr uint32_t COLOR_WEAPON_BAR_ORANGE_UNOWNED_BG		= MakeColor( 14, 10, 8, 120 );
-static constexpr uint32_t COLOR_WEAPON_BAR_ORANGE_UNOWNED_STROKE	= MakeColor( 80, 50, 30, 80 );
-static constexpr uint32_t COLOR_WEAPON_BAR_ORANGE_UNOWNED_TEXT		= MakeColor( 100, 70, 45, 120 );
-
-/**
-*	Palette Definitions for Half-Life 1 Inspired Bottom HUD (#d27d2c):
+*	Palette Definitions Matching Bottom Health & Weapon Indicator HUD Elements (#d27d2c):
 **/
 //! Primary base amber/orange color (#d27d2c).
-static constexpr uint32_t COLOR_HUD_ORANGE_BASE = MakeColor( 210, 125, 44, 220 );
-//! Bright amber/orange color for pulse peaks and high visibility.
-static constexpr uint32_t COLOR_HUD_ORANGE_BRIGHT = MakeColor( 223, 113, 38, 255 );
+static constexpr uint32_t COLOR_HUD_ORANGE_BASE		= MakeColor( 210, 125, 44, 220 );
+//! Bright amber/orange color for active highlights and pulse peaks.
+static constexpr uint32_t COLOR_HUD_ORANGE_BRIGHT	= MakeColor( 255, 170, 80, 255 );
 //! Amber/orange glow color.
-static constexpr uint32_t COLOR_HUD_ORANGE_GLOW = MakeColor( 223, 113, 38, 200 );
+static constexpr uint32_t COLOR_HUD_ORANGE_GLOW		= MakeColor( 210, 125, 44, 200 );
 //! Dim amber/orange color for subtle border strokes.
-static constexpr uint32_t COLOR_HUD_ORANGE_DIM = MakeColor( 223, 113, 38, 140 );
-//! Dark translucent amber background container fill.
-static constexpr uint32_t COLOR_HUD_BG = MakeColor( 35, 18, 8, 220 );
+static constexpr uint32_t COLOR_HUD_ORANGE_DIM		= MakeColor( 210, 125, 44, 140 );
+//! Dark translucent amber background container fill (matching bottom HUD).
+static constexpr uint32_t COLOR_HUD_BG				= MakeColor( 35, 18, 8, 180 );
+//! Slightly dimmer background container fill for unselected slots/headers.
+static constexpr uint32_t COLOR_HUD_BG_DIM			= MakeColor( 25, 14, 6, 140 );
 
-static constexpr uint32_t COLOR_RED_DISABLED		= MakeColor( 217, 87, 99, 230 );
-static constexpr uint32_t COLOR_RED_DISABLED_GLOW	= MakeColor( 217, 87, 99, 180 );
-static constexpr uint32_t COLOR_RED_DISABLED_DIM	= MakeColor( 217, 87, 99, 120 );
-static constexpr uint32_t COLOR_RED_DISABLED_BG		= MakeColor( 48, 16, 16, 220 );
-static constexpr uint32_t COLOR_RED_DISABLED_BG_DIM	= MakeColor( 24, 10, 10, 160 );
+//! Unowned category translucent background, border stroke, and text colors.
+static constexpr uint32_t COLOR_HUD_UNOWNED_BG		= MakeColor( 18, 10, 5, 110 );
+static constexpr uint32_t COLOR_HUD_UNOWNED_STROKE	= MakeColor( 90, 54, 22, 80 );
+static constexpr uint32_t COLOR_HUD_UNOWNED_TEXT	= MakeColor( 110, 70, 35, 120 );
+
+//! Warning red color for empty/out-of-ammo weapon slots (#d95763).
+static constexpr uint32_t COLOR_HUD_RED_WARNING		= MakeColor( 217, 87, 99, 230 );
+//! Warning red glow color for active out-of-ammo weapon slots.
+static constexpr uint32_t COLOR_HUD_RED_GLOW		= MakeColor( 217, 87, 99, 200 );
+//! Dim warning red color for inactive out-of-ammo weapon slots.
+static constexpr uint32_t COLOR_HUD_RED_DIM			= MakeColor( 217, 87, 99, 140 );
+//! Dark translucent reddish background container fill for out-of-ammo slots.
+static constexpr uint32_t COLOR_HUD_RED_BG			= MakeColor( 40, 14, 14, 180 );
+//! Dimmer reddish background container fill for inactive out-of-ammo slots.
+static constexpr uint32_t COLOR_HUD_RED_BG_DIM		= MakeColor( 28, 10, 10, 140 );
 
 /**
 *	@brief	Scales the alpha channel of a packed 32-bit RGBA color by a normalized factor [0.0, 1.0].
@@ -530,6 +549,58 @@ static void DrawWeaponMenuString( const int32_t x, const int32_t y, const size_t
 		clgi.R_ClearStyle();
 	}
 	clgi.R_ClearColor();
+}
+
+/**
+*	@brief	Draws a Half-Life 1 styled weapon menu container box matching the bottom HUD indicators,
+*			complete with rounded border stroke, optional outer glow, and corner bracket accents.
+*	@param	x				Left draw coordinate.
+*	@param	y				Top draw coordinate.
+*	@param	w				Container width.
+*	@param	h				Container height.
+*	@param	fillColor		Alpha-scaled interior fill color.
+*	@param	strokeColor		Alpha-scaled border and corner bracket color.
+*	@param	glowColor		Alpha-scaled outer glow color.
+*	@param	glowRadius		Outer glow radius (<= 0.1f disables glow).
+*	@param	bracketLen		Length of corner bracket arms in pixels.
+*	@param	bracketThick	Thickness of corner bracket arms in pixels.
+**/
+static void DrawWeaponMenuContainer( const double x, const double y, const double w, const double h,
+	const uint32_t fillColor, const uint32_t strokeColor, const uint32_t glowColor, const float glowRadius,
+	const double bracketLen, const double bracketThick ) {
+	/**
+	*	Apply outer glow when active.
+	**/
+	if ( glowRadius > 0.1f ) {
+		clgi.R_SetOuterGlow( glowColor, glowRadius );
+	}
+
+	/**
+	*	Draw filled background rectangle with subtle rounded corners and 1px stroke.
+	**/
+	clgi.R_SetStroke( strokeColor, 1.0f );
+	clgi.R_SetCornerRadius( 2.0f );
+	clgi.R_DrawFill32( x, y, w, h, fillColor );
+	clgi.R_ClearStyle();
+
+	/**
+	*	Draw HL1 corner brackets matching the bottom health & weapon HUD containers.
+	**/
+	// Top-left bracket corner.
+	clgi.R_DrawFill32( x, y, bracketLen, bracketThick, strokeColor );
+	clgi.R_DrawFill32( x, y, bracketThick, bracketLen, strokeColor );
+
+	// Top-right bracket corner.
+	clgi.R_DrawFill32( x + w - bracketLen, y, bracketLen, bracketThick, strokeColor );
+	clgi.R_DrawFill32( x + w - bracketThick, y, bracketThick, bracketLen, strokeColor );
+
+	// Bottom-left bracket corner.
+	clgi.R_DrawFill32( x, y + h - bracketThick, bracketLen, bracketThick, strokeColor );
+	clgi.R_DrawFill32( x, y + h - bracketLen, bracketThick, bracketLen, strokeColor );
+
+	// Bottom-right bracket corner.
+	clgi.R_DrawFill32( x + w - bracketLen, y + h - bracketThick, bracketLen, bracketThick, strokeColor );
+	clgi.R_DrawFill32( x + w - bracketThick, y + h - bracketLen, bracketThick, bracketLen, strokeColor );
 }
 
 /**
@@ -841,11 +912,12 @@ void CLG_WeaponMenu_PrevSlot( void ) {
 	}
 
 	/**
-	*	At the end of the current category list (index 0): search backwards for the
+	*	Preceding the start of the current category list (index 0): search backwards for the
 	*	previous category that has owned weapons, close the current category, and open
-	*	that category focusing on its 1st weapon item element (index 0).
+	*	that category focusing on its last weapon item element (prevOwnedCount - 1).
 	**/
 	weapon_category_t prevCategory = WEAPON_CATEGORY_NONE;
+	int32_t prevOwnedCount = 0;
 	const int32_t currentCatIndex = static_cast<int32_t>( currentCategory );
 	// Iterate backwards through all categories with wrap-around.
 	for ( int32_t offset = 1; offset <= WEAPON_CATEGORY_COUNT; offset++ ) {
@@ -854,20 +926,22 @@ void CLG_WeaponMenu_PrevSlot( void ) {
 		const weapon_category_t candidateCat = static_cast<weapon_category_t>( candidateIndex );
 		const sg_item_t *candidateWeapons[ 16 ];
 		// Check if the player owns any weapons in this candidate category.
-		if ( GetOwnedWeaponsInCategory( candidateCat, candidateWeapons, 16 ) > 0 ) {
+		const int32_t candidateCount = GetOwnedWeaponsInCategory( candidateCat, candidateWeapons, 16 );
+		if ( candidateCount > 0 ) {
 			prevCategory = candidateCat;
+			prevOwnedCount = candidateCount;
 			break;
 		}
 	}
 
 	// If no owned weapons exist in any category, close the menu.
-	if ( prevCategory == WEAPON_CATEGORY_NONE ) {
+	if ( prevCategory == WEAPON_CATEGORY_NONE || prevOwnedCount <= 0 ) {
 		CLG_WeaponMenu_Close();
 		return;
 	}
 
-	// Close current category and open the target category focusing on its 1st weapon item (slot 0).
-	ActivateCategoryAndSlot( prevCategory, 0 );
+	// Close current category and open the target category focusing on its last weapon item.
+	ActivateCategoryAndSlot( prevCategory, prevOwnedCount - 1 );
 	// Play draw sound to indicate selection change.
 	clgi.S_StartLocalSound( "weapons/pistol/draw.wav" );
 }
@@ -998,6 +1072,8 @@ void CLG_WeaponMenu_Confirm( void ) {
 	if ( !hasAmmo ) {
 		// Play "no ammo" sound to indicate the weapon cannot be selected.
 		clgi.S_StartLocalSound( "weapons/pistol/noammo.wav" );
+		// Close the menu so it does not trap primary fire input.
+		CLG_WeaponMenu_Close();
 		return;
 	}
 
@@ -1108,9 +1184,11 @@ void CLG_WeaponMenu_Draw( void ) {
 		const double catAlpha = s_wpn_menu.categoryFaders[ c ].Evaluate( realTime );
 
 		// Determine base colors and style based on category ownership and active ease factor.
-		uint32_t boxFill = COLOR_WEAPON_BAR_ORANGE_BG_DIM;
-		uint32_t boxStroke = COLOR_WEAPON_BAR_ORANGE_DIM;
-		uint32_t textColor = COLOR_WEAPON_BAR_ORANGE_DIM;
+		uint32_t boxFill = COLOR_HUD_BG_DIM;
+		uint32_t boxStroke = COLOR_HUD_ORANGE_DIM;
+		uint32_t textColor = COLOR_HUD_ORANGE_DIM;
+		uint32_t headerGlowColor = 0;
+		float headerGlowRadius = 0.0f;
 
 		/**
 		*	Blend category header between inactive and active styling using catAlpha,
@@ -1118,34 +1196,32 @@ void CLG_WeaponMenu_Draw( void ) {
 		**/
 		if ( hasOwned ) {
 			// Owned category: blend between dim/base orange and bright active orange using catAlpha.
-			boxFill = LerpColorRGBA( COLOR_WEAPON_BAR_ORANGE_BG_DIM, COLOR_WEAPON_BAR_ORANGE_BG, catAlpha );
-			boxStroke = LerpColorRGBA( COLOR_WEAPON_BAR_ORANGE_BASE, COLOR_WEAPON_BAR_ORANGE_BRIGHT, catAlpha );
-			textColor = LerpColorRGBA( COLOR_WEAPON_BAR_ORANGE_BASE, COLOR_WEAPON_BAR_ORANGE_BRIGHT, catAlpha );
+			boxFill = LerpColorRGBA( COLOR_HUD_BG_DIM, COLOR_HUD_BG, catAlpha );
+			boxStroke = LerpColorRGBA( COLOR_HUD_ORANGE_DIM, COLOR_HUD_ORANGE_BRIGHT, catAlpha );
+			textColor = LerpColorRGBA( COLOR_HUD_ORANGE_BASE, COLOR_HUD_ORANGE_BRIGHT, catAlpha );
 
 			// Apply outer glow proportional to category active fade factor.
 			if ( catAlpha > 0.01 ) {
-				clgi.R_SetOuterGlow(
-					ScaleColorAlpha( COLOR_WEAPON_BAR_ORANGE_GLOW, catAlpha * menuAlpha ),
-					static_cast<float>( 6.0 * catAlpha )
-				);
+				headerGlowColor = ScaleColorAlpha( COLOR_HUD_ORANGE_GLOW, catAlpha * menuAlpha );
+				headerGlowRadius = static_cast<float>( 8.0 * catAlpha );
 			}
 		} else {
 			// Unowned category: dim/faded background and outline.
-			boxFill = COLOR_WEAPON_BAR_ORANGE_UNOWNED_BG;
-			boxStroke = COLOR_WEAPON_BAR_ORANGE_UNOWNED_STROKE;
-			textColor = COLOR_WEAPON_BAR_ORANGE_UNOWNED_TEXT;
+			boxFill = COLOR_HUD_UNOWNED_BG;
+			boxStroke = COLOR_HUD_UNOWNED_STROKE;
+			textColor = COLOR_HUD_UNOWNED_TEXT;
 		}
 
 		// Apply overall menuAlpha to header fill and stroke.
 		boxFill = ScaleColorAlpha( boxFill, menuAlpha );
 		boxStroke = ScaleColorAlpha( boxStroke, menuAlpha );
 
-		// Apply styling and render header rectangle.
-		const float headerStrokeThickness = static_cast<float>( QM_Lerp<double>( 1.0, 1.5, catAlpha ) );
-		clgi.R_SetStroke( boxStroke, headerStrokeThickness );
-		clgi.R_SetCornerRadius( 2.0f );
-		clgi.R_DrawFill32( colX, startY, COL_WIDTH, COL_HEIGHT, boxFill );
-		clgi.R_ClearStyle();
+		// Render header container matching the bottom HUD theme with corner bracket accents.
+		DrawWeaponMenuContainer(
+			colX, startY, COL_WIDTH, COL_HEIGHT,
+			boxFill, boxStroke, headerGlowColor, headerGlowRadius,
+			4.0, 1.5
+		);
 
 		// Draw category header text centered.
 		const char *headerTitle = s_categoryNames[ c ];
@@ -1160,9 +1236,14 @@ void CLG_WeaponMenu_Draw( void ) {
 		**/
 		const double dropdownAlpha = menuAlpha * catAlpha;
 		if ( dropdownAlpha > 0.001 && hasOwned ) {
-			constexpr double SLOT_HEIGHT = 44.0;
+			constexpr double SLOT_HEIGHT = 48.0;
 			constexpr double SLOT_GAP    = 4.0;
 			double dropY = startY + COL_HEIGHT + 6.0;
+
+			// Fetch equipped weapon index from stats to identify currently active weapon.
+			const int32_t equippedWeaponID = ( clgi.client )
+				? static_cast<int32_t>( clgi.client->frame.ps.stats[ STAT_WEAPON_ID ] )
+				: 0;
 
 			// Use activeSlotIndex when this category is currently active, or categoryLastSlot while fading out.
 			const int32_t highlightedSlot = ( cat == s_wpn_menu.activeCategory )
@@ -1173,40 +1254,40 @@ void CLG_WeaponMenu_Draw( void ) {
 			for ( int32_t s = 0; s < ownedCount; s++ ) {
 				const sg_item_t *w = catWeapons[ s ];
 				const bool isSlotActive = ( s == highlightedSlot );
+				const bool isEquippedWeapon = ( equippedWeaponID > 0 && w->weapon_index == equippedWeaponID );
+				const bool isSelectedOrActive = ( isSlotActive || isEquippedWeapon );
 				const bool weaponHasAmmo = ( ( ammoMask & ( 1ULL << w->weapon_index ) ) != 0 );
 
-				// Configure slot colors: red warning tint if out of ammo, orange if ammo is available.
+				// Configure slot colors matching bottom HUD palette: red warning tint if out of ammo, amber/orange if ammo is available.
 				uint32_t slotFill = 0;
 				uint32_t slotStroke = 0;
 				uint32_t slotTextColor = 0;
+				uint32_t slotGlowColor = 0;
+				float slotGlowRadius = 0.0f;
 
 				if ( !weaponHasAmmo ) {
-					if ( isSlotActive ) {
-						slotFill = COLOR_RED_DISABLED_BG;
-						slotStroke = COLOR_RED_DISABLED;
-						slotTextColor = COLOR_RED_DISABLED;
-						clgi.R_SetOuterGlow(
-							ScaleColorAlpha( COLOR_RED_DISABLED_GLOW, dropdownAlpha ),
-							static_cast<float>( 8.0 * dropdownAlpha )
-						);
+					if ( isSelectedOrActive ) {
+						slotFill = COLOR_HUD_RED_BG;
+						slotStroke = COLOR_HUD_RED_WARNING;
+						slotTextColor = COLOR_HUD_RED_WARNING;
+						slotGlowColor = ScaleColorAlpha( COLOR_HUD_RED_GLOW, dropdownAlpha );
+						slotGlowRadius = static_cast<float>( 8.0 * dropdownAlpha );
 					} else {
-						slotFill = COLOR_RED_DISABLED_BG_DIM;
-						slotStroke = COLOR_RED_DISABLED_DIM;
-						slotTextColor = COLOR_RED_DISABLED_DIM;
+						slotFill = COLOR_HUD_RED_BG_DIM;
+						slotStroke = COLOR_HUD_RED_DIM;
+						slotTextColor = COLOR_HUD_RED_DIM;
 					}
 				} else {
-					if ( isSlotActive ) {
-						slotFill = COLOR_WEAPON_BAR_ORANGE_BG;
-						slotStroke = COLOR_WEAPON_BAR_ORANGE_BRIGHT;
-						slotTextColor = COLOR_WEAPON_BAR_ORANGE_BRIGHT;
-						clgi.R_SetOuterGlow(
-							ScaleColorAlpha( COLOR_WEAPON_BAR_ORANGE_GLOW, dropdownAlpha ),
-							static_cast<float>( 8.0 * dropdownAlpha )
-						);
+					if ( isSelectedOrActive ) {
+						slotFill = COLOR_HUD_BG;
+						slotStroke = COLOR_HUD_ORANGE_BRIGHT;
+						slotTextColor = COLOR_HUD_ORANGE_BRIGHT;
+						slotGlowColor = ScaleColorAlpha( COLOR_HUD_ORANGE_GLOW, dropdownAlpha );
+						slotGlowRadius = static_cast<float>( 8.0 * dropdownAlpha );
 					} else {
-						slotFill = COLOR_WEAPON_BAR_ORANGE_BG_DIM;
-						slotStroke = COLOR_WEAPON_BAR_ORANGE_BASE;
-						slotTextColor = COLOR_WEAPON_BAR_ORANGE_BASE;
+						slotFill = COLOR_HUD_BG_DIM;
+						slotStroke = COLOR_HUD_ORANGE_DIM;
+						slotTextColor = COLOR_HUD_ORANGE_BASE;
 					}
 				}
 
@@ -1214,43 +1295,87 @@ void CLG_WeaponMenu_Draw( void ) {
 				slotFill = ScaleColorAlpha( slotFill, dropdownAlpha );
 				slotStroke = ScaleColorAlpha( slotStroke, dropdownAlpha );
 
-				// Apply styling and render slot box.
-				clgi.R_SetStroke( slotStroke, isSlotActive ? 2.0f : 1.0f );
-				clgi.R_SetCornerRadius( 2.0f );
-				clgi.R_DrawFill32( colX, dropY, COL_WIDTH, SLOT_HEIGHT, slotFill );
-				clgi.R_ClearStyle();
+				// Render slot container matching the bottom HUD theme with corner bracket accents.
+				DrawWeaponMenuContainer(
+					colX, dropY, COL_WIDTH, SLOT_HEIGHT,
+					slotFill, slotStroke, slotGlowColor, slotGlowRadius,
+					6.0, 2.0
+				);
 
 				/**
-				*	Slot Contents: Weapon Icon and Pickup Name.
+				*	Slot Contents: Render weapon image icon (or fallback to pickup text if icon missing).
 				**/
-				double contentX = colX + 6.0;
-				const double contentCenterY = dropY + ( SLOT_HEIGHT * 0.5 );
-
-				// Draw weapon icon if available.
-				if ( w->icon && w->icon[ 0 ] != '\0' ) {
-					const qhandle_t iconHandle = clgi.R_RegisterPic( w->icon );
+				if ( w->weaponbar_icon && w->weaponbar_icon[ 0 ] != '\0' ) {
+					const qhandle_t iconHandle = clgi.R_RegisterPic( w->weaponbar_icon );
 					if ( iconHandle ) {
-						constexpr double ICON_SIZE = 28.0;
-						const double iconY = contentCenterY - ( ICON_SIZE * 0.5 );
+						// Image dimensions: TGA is 256x128 (2:1 aspect ratio).
+						constexpr double IMG_HEIGHT = 38.0;
+						constexpr double IMG_WIDTH  = IMG_HEIGHT * 2.0;
 
+						// Center the weapon image horizontally and vertically inside the slot rectangle.
+						const double imgX = colX + ( ( COL_WIDTH - IMG_WIDTH ) * 0.5 );
+						const double imgY = dropY + ( ( SLOT_HEIGHT - IMG_HEIGHT ) * 0.5 );
+
+						/**
+						*	When selected and/or active weapon as-is, render atmospheric glow and outline stroke.
+						**/
+						if ( isSelectedOrActive ) {
+							// Outer glow passes around the weapon silhouette.
+							const uint32_t glowColor = weaponHasAmmo ? COLOR_HUD_ORANGE_GLOW : COLOR_HUD_RED_GLOW;
+							const uint32_t scaledGlow = ScaleColorAlpha( glowColor, dropdownAlpha * 0.45 );
+							clgi.R_SetColor( scaledGlow );
+							clgi.R_DrawStretchPic( imgX - 2.0, imgY, IMG_WIDTH, IMG_HEIGHT, iconHandle );
+							clgi.R_DrawStretchPic( imgX + 2.0, imgY, IMG_WIDTH, IMG_HEIGHT, iconHandle );
+							clgi.R_DrawStretchPic( imgX, imgY - 2.0, IMG_WIDTH, IMG_HEIGHT, iconHandle );
+							clgi.R_DrawStretchPic( imgX, imgY + 2.0, IMG_WIDTH, IMG_HEIGHT, iconHandle );
+
+							// 1px outline stroke passes around the silhouette contour.
+							const uint32_t strokeColor = ( scr_stroke_color.u32 != 0 ) ? scr_stroke_color.u32 : COLOR_HUD_BG;
+							const uint32_t scaledStroke = ScaleColorAlpha( strokeColor, dropdownAlpha * 0.85 );
+							clgi.R_SetColor( scaledStroke );
+							clgi.R_DrawStretchPic( imgX - 1.0, imgY, IMG_WIDTH, IMG_HEIGHT, iconHandle );
+							clgi.R_DrawStretchPic( imgX + 1.0, imgY, IMG_WIDTH, IMG_HEIGHT, iconHandle );
+							clgi.R_DrawStretchPic( imgX, imgY - 1.0, IMG_WIDTH, IMG_HEIGHT, iconHandle );
+							clgi.R_DrawStretchPic( imgX, imgY + 1.0, IMG_WIDTH, IMG_HEIGHT, iconHandle );
+						}
+
+						// Main weapon silhouette pass colored with slot text color.
 						clgi.R_SetColor( ScaleColorAlpha( slotTextColor, dropdownAlpha ) );
-						clgi.R_DrawStretchPic( contentX, iconY, ICON_SIZE, ICON_SIZE, iconHandle );
+						clgi.R_DrawStretchPic( imgX, imgY, IMG_WIDTH, IMG_HEIGHT, iconHandle );
 						clgi.R_ClearColor();
-
-						contentX += ICON_SIZE + 4.0;
 					}
+				} else {
+					// Fallback for weapons without dedicated weaponbar image: icon + pickup text.
+					double contentX = colX + 6.0;
+					const double contentCenterY = dropY + ( SLOT_HEIGHT * 0.5 );
+
+					// Draw weapon icon if available.
+					if ( w->icon && w->icon[ 0 ] != '\0' ) {
+						const qhandle_t iconHandle = clgi.R_RegisterPic( w->icon );
+						if ( iconHandle ) {
+							constexpr double ICON_SIZE = 28.0;
+							const double iconY = contentCenterY - ( ICON_SIZE * 0.5 );
+
+							clgi.R_SetColor( ScaleColorAlpha( slotTextColor, dropdownAlpha ) );
+							clgi.R_DrawStretchPic( contentX, iconY, ICON_SIZE, ICON_SIZE, iconHandle );
+							clgi.R_ClearColor();
+
+							contentX += ICON_SIZE + 4.0;
+						}
+					}
+
+					// Draw weapon name.
+					const char *weaponName = w->pickup_name ? w->pickup_name : w->classname;
+					const double nameY = contentCenterY - ( CHAR_HEIGHT * 0.5 );
+
+					DrawWeaponMenuString( static_cast<int32_t>( contentX ), static_cast<int32_t>( nameY ), MAX_STRING_CHARS, weaponName, slotTextColor, dropdownAlpha );
 				}
 
-				// Draw weapon name.
-				const char *weaponName = w->pickup_name ? w->pickup_name : w->classname;
-				const double nameY = contentCenterY - ( CHAR_HEIGHT * 0.5 );
-
-				DrawWeaponMenuString( static_cast<int32_t>( contentX ), static_cast<int32_t>( nameY ), MAX_STRING_CHARS, weaponName, slotTextColor, dropdownAlpha );
-
-				// If active, draw Half-Life style corner brackets "[  ]" indicator.
+				// If active/selected by navigation, draw Half-Life style corner brackets "[  ]" indicator.
 				if ( isSlotActive ) {
-					DrawWeaponMenuString( static_cast<int32_t>( colX + 2.0 ), static_cast<int32_t>( nameY ), 1, "[", slotTextColor, dropdownAlpha );
-					DrawWeaponMenuString( static_cast<int32_t>( colX + COL_WIDTH - 10.0 ), static_cast<int32_t>( nameY ), 1, "]", slotTextColor, dropdownAlpha );
+					const double bracketY = dropY + ( ( SLOT_HEIGHT - CHAR_HEIGHT ) * 0.5 );
+					DrawWeaponMenuString( static_cast<int32_t>( colX + 2.0 ), static_cast<int32_t>( bracketY ), 1, "[", slotTextColor, dropdownAlpha );
+					DrawWeaponMenuString( static_cast<int32_t>( colX + COL_WIDTH - 10.0 ), static_cast<int32_t>( bracketY ), 1, "]", slotTextColor, dropdownAlpha );
 				}
 
 				dropY += SLOT_HEIGHT + SLOT_GAP;

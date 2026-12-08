@@ -22,6 +22,7 @@ with this program; if not, write to the Free Software Foundation, Inc.,
 #include "svgame/svg_utils.h"
 #include "svgame/svg_weapons.h"
 #include "svgame/entities/svg_item_edict.h"
+#include "svgame/player/svg_player_client.h"
 
 #include "sharedgame/sg_misc.h"
 #include "sharedgame/pmove/sg_pmove.h"
@@ -266,6 +267,13 @@ const bool SVG_Player_Weapon_Pickup( svg_item_edict_t *ent, svg_base_edict_t *ot
     // Increment item count.
     other->client->pers.inventory[index]++;
 
+	// Initialize weapon clip ammo if empty.
+	if ( ent->item && ent->item->weapon_index > 0 && ent->item->weapon_index < MAX_ITEMS ) {
+		if ( other->client->pers.weapon_clip_ammo[ ent->item->weapon_index ] <= 0 ) {
+			other->client->pers.weapon_clip_ammo[ ent->item->weapon_index ] = ent->item->clip_capacity;
+		}
+	}
+
     if (!(ent->spawnflags & DROPPED_ITEM)) {
         // Pointer to ammo type.
         const gitem_t *ammo;
@@ -300,7 +308,7 @@ const bool SVG_Player_Weapon_Pickup( svg_item_edict_t *ent, svg_base_edict_t *ot
     // Set item as the new weapon to switch to.
     if ( other->client->pers.weapon != ent->item &&
         ( other->client->pers.inventory[ index ] == 1 ) &&
-        ( !deathmatch->value || other->client->pers.weapon == SVG_Item_FindByPickupName( "pistol" ) ) ) {
+        ( !deathmatch->value || other->client->pers.weapon == SVG_Item_FindByClassName( "weapon_pistol_glock19" ) ) ) {
         other->client->newweapon = ent->item;
     }
 
@@ -310,87 +318,96 @@ const bool SVG_Player_Weapon_Pickup( svg_item_edict_t *ent, svg_base_edict_t *ot
 
 
 /**
-*   @brief  Called when the 'Old Weapon' has been dropped all the way. This function will
-*           make the 'newweapon' as the client's current weapon.
+*	@brief	Called when the 'Old Weapon' has been dropped all the way. This function will
+*			make the 'newweapon' as the client's current weapon.
+*	@param	ent		Entity (player client) performing the weapon change.
 **/
-void SVG_Player_Weapon_Change(svg_base_edict_t *ent) {
-    int32_t i = 0;
+void SVG_Player_Weapon_Change( svg_base_edict_t *ent ) {
+	/**
+	*	Sanity check: ensure entity and client state are valid.
+	**/
+	if ( !ent || !ent->client ) {
+		return;
+	}
 
-    //if (ent->client->grenade_time) {
-    //    ent->client->grenade_time = level.time;
-    //    ent->client->weapon_sound = 0;
-    //    weapon_grenade_fire(ent, false);
-    //    ent->client->grenade_time = 0_ms;
-    //}
+	int32_t i = 0;
 
-    // Can we already change modes at all? (Is our weapon occupied still performing some other mode of action?)
-    const bool canChangeMode = ( ent->client->weaponState.canChangeMode || ent->client->weaponState.mode == WEAPON_MODE_IDLE );
-    // Determine some other needed things.
-    const bool isAiming = ent->client->weaponState.aimState.isAiming;
-    const bool isHolsterMode = ( ent->client->weaponState.mode == WEAPON_MODE_HOLSTERING );
-    const bool isAnimationFinished = ( ent->client->weaponState.animation.currentTime >= ent->client->weaponState.animation.endTime ); //( ent->client->weaponState.animation.currentFrame >= ent->client->weaponState.animation.endFrame );
+	/**
+	*	If the player currently has no active weapon (e.g. initial spawn or cleared state),
+	*	skip holstering and switch directly to the new weapon.
+	**/
+	if ( !ent->client->pers.weapon ) {
+		goto allowchange;
+	}
 
-    /**
-    *   Bit of an ugly ... approach, I'll admit that, but it still beats the OG vanilla code.
-    **/
-    // If we have an active weapon.
-    if ( ent->client->pers.weapon != ent->client->newweapon ) {
-        // Engage into holster if:
-        if ( canChangeMode && ( !isHolsterMode && !isAiming ) ) {
-            // Engage weapon holstering mode.
-            SVG_Player_Weapon_SwitchMode( ent, WEAPON_MODE_HOLSTERING, (const weapon_mode_animation_t *)ent->client->pers.weapon->info, true );
-            
-			// Fire an actual event for the client at hand.
-            //SG_PlayerState_AddPredictableEvent( PS_EV_WEAPON_HOLSTER, 0, &ent->client->ps );
-            //SG_PlayerState_AddPredictableEvent( EV_WEAPON_HOLSTER_AND_DRAW, 0, &ent->client->ps );
-			//SVG_Util_AddEvent( ent, EV_WEAPON_HOLSTER_AND_DRAW, 0 );
-			SVG_EntityEvent_ClientWeaponHolsterAndDraw( ent );
+	{
+		// Check whether the current weapon mode can be interrupted to begin holstering.
+		const bool canChangeMode = ( ent->client->weaponState.canChangeMode
+			|| ent->client->weaponState.mode == WEAPON_MODE_IDLE
+			|| ent->client->weaponState.mode == WEAPON_MODE_AIM_IDLE );
+		// Check if currently in holstering mode.
+		const bool isHolsterMode = ( ent->client->weaponState.mode == WEAPON_MODE_HOLSTERING );
+		// Check if the holster animation has reached or passed its end time.
+		const bool isAnimationFinished = ( ent->client->weaponState.animation.currentTime >= ent->client->weaponState.animation.endTime
+			|| level.time >= ent->client->weaponState.animation.endTime );
 
-            return;
-        }
-        // We know this function will continue to be called if newweapon is not nulled out.
-        // So make sure not to continue this function unless we are finished with holstering the weapon.
-        //
-        // We will continue with the function when the weapon is fully down, and only then engage into the
-        // actual weapon switch.
-        if ( isHolsterMode && isAnimationFinished ) {
-            // Allow the change to take place.
-            goto allowchange;
-        // We aren't ready to make the switch YET.
-        } else {
-            return;
-        }
-        // Also allow the change to take place.
-        return;
-    }
-    //return;
+		/**
+		*	If changing to a different weapon, holster the current weapon first.
+		**/
+		if ( ent->client->pers.weapon != ent->client->newweapon ) {
+			// Engage into holster mode if we are allowed to change mode and not already holstering.
+			if ( canChangeMode && !isHolsterMode ) {
+				// Clear any active zoom/aim state before holstering.
+				if ( ent->client->weaponState.mode >= WEAPON_MODE_AIM_IN || ent->client->weaponState.aimState.isAiming ) {
+					ent->client->weaponState.aimState = {};
+					SVG_Player_ResetPlayerStateFOV( ent->client );
+				}
+
+				// Engage weapon holstering mode.
+				SVG_Player_Weapon_SwitchMode( ent, WEAPON_MODE_HOLSTERING, (const weapon_mode_animation_t *)ent->client->pers.weapon->info, true );
+
+				// Fire holster/draw event for the client.
+				SVG_EntityEvent_ClientWeaponHolsterAndDraw( ent );
+				return;
+			}
+
+			// Complete the switch once the holstering animation has finished.
+			if ( isHolsterMode && isAnimationFinished ) {
+				// Allow the change to take place.
+				goto allowchange;
+			} else {
+				// Still holstering or waiting for current action to finish.
+				return;
+			}
+		}
+	}
+
 allowchange:
 	// Store current weapon as last weapon.
-    ent->client->pers.lastweapon = ent->client->pers.weapon;
+	ent->client->pers.lastweapon = ent->client->pers.weapon;
 	// Make the new weapon the current one.
-    ent->client->pers.weapon = ent->client->newweapon;
+	ent->client->pers.weapon = ent->client->newweapon;
 	// Clear out the newweapon pointer. (We have made the switch now.)
-    ent->client->newweapon = nullptr;
+	ent->client->newweapon = nullptr;
 
-    /**
+	/**
 	*	Set visible weapon model.
 	**/
-    if ( ent->s.modelindex == MODELINDEX_PLAYER ) {
+	if ( ent->s.modelindex == MODELINDEX_PLAYER ) {
 		// Encode client number and weapon index into skinnum.
-        if ( ent->client->pers.weapon ) {
-            i = ( ( ent->client->pers.weapon->weapon_index & 0xff ) << 8 );
-        } else {
-            i = 0;
-        }
+		if ( ent->client->pers.weapon ) {
+			i = ( ent->client->pers.weapon->weapon_index & 0xff );
+		} else {
+			i = 0;
+		}
 		// First decode existing skinnum.
 		encoded_skinnum_t skinnum = static_cast<encoded_skinnum_t>( ent->s.skinnum );
 		// Now set the values.
-		skinnum.clientNumber = (int16_t)ent->client->clientNum;
-		skinnum.viewWeaponIndex = (uint8_t)i;
-		//skinnum.viewHeight = skinnum.viewHeight;
+		skinnum.clientNumber = static_cast<int16_t>( ent->client->clientNum );
+		skinnum.viewWeaponIndex = static_cast<uint8_t>( i );
 		// Re-encode skinnum.
 		ent->s.skinnum = skinnum.skinnum;
-    }
+	}
 
     /**
 	*	Find the appropriate matching ammo index.
@@ -497,6 +514,10 @@ void SVG_Player_Weapon_Use( svg_base_edict_t *ent, const gitem_t *item ) {
 	// If player was in the process of changing away, but re-selects the active weapon, cancel pending switch.
 	if ( item == ent->client->pers.weapon && ent->client->newweapon != nullptr ) {
 		ent->client->newweapon = nullptr;
+		// If we had already started holstering the current weapon, draw it back up instead of remaining stuck holstered.
+		if ( ent->client->weaponState.mode == WEAPON_MODE_HOLSTERING && ent->client->pers.weapon->info ) {
+			SVG_Player_Weapon_SwitchMode( ent, WEAPON_MODE_DRAWING, (const weapon_mode_animation_t *)ent->client->pers.weapon->info, true );
+		}
 		return;
 	}
 
@@ -746,12 +767,19 @@ const bool SVG_Player_Weapon_PrecacheItemInfo( weapon_item_info_t *weaponItemInf
 }
 
 /**
-*   @brief  Will switch the weapon to its 'newMode' if it can, unless enforced(force == true).
+*	@brief	Will switch the weapon to its 'newMode' if it can, unless enforced (force == true).
+*	@param	ent						Entity (player client) owning the weapon state.
+*	@param	newMode					Target weapon mode to transition into.
+*	@param	weaponModeAnimations	Mode animation table for the active weapon.
+*	@param	force					If true, bypasses canChangeMode / idle checks.
 **/
 void SVG_Player_Weapon_SwitchMode( svg_base_edict_t *ent, const weapon_mode_t newMode, const weapon_mode_animation_t *weaponModeAnimations, const bool force = false ) {
-    // Only switch if we're allowed to.
-    if ( ( ent->client->weaponState.canChangeMode || force ) /* &&
-        ( ent->client->weaponState.mode != ent->client->weaponState.oldMode )*/ ) {
+	// Idle states (WEAPON_MODE_IDLE, WEAPON_MODE_AIM_IDLE) can always transition into active modes immediately.
+	const bool isIdleMode = ( ent->client->weaponState.mode == WEAPON_MODE_IDLE
+		|| ent->client->weaponState.mode == WEAPON_MODE_AIM_IDLE );
+
+	// Only switch if we're allowed to, currently idle, or forced.
+	if ( ent->client->weaponState.canChangeMode || isIdleMode || force ) {
         // We can switch, Assign the new state's mode.
         ent->client->weaponState.oldMode = ent->client->weaponState.mode;
         ent->client->weaponState.mode = newMode;

@@ -1151,10 +1151,10 @@ static void MUI_ApplyMenuTheme( mu_Context *ctx, const char *windowTitle ) {
 	btnStyle.states[ MU_STATE_FOCUS ].corner_radii[ 3 ] = 4;
 	btnStyle.states[ MU_STATE_FOCUS ].has_style = 1;
 
-	// Disabled button state: muted dark weapon-bar disabled slot styling.
-	btnStyle.states[ MU_STATE_DISABLED ].bg_color = MUI_HUD_COLOR_DISABLED_BG;
-	btnStyle.states[ MU_STATE_DISABLED ].text_color = MUI_HUD_COLOR_DISABLED_TEXT;
-	btnStyle.states[ MU_STATE_DISABLED ].stroke_color = MUI_HUD_COLOR_DISABLED_STROKE;
+	// Disabled button state: clearly visible muted dark slot with readable disabled text and border.
+	btnStyle.states[ MU_STATE_DISABLED ].bg_color = mu_color( 24, 15, 10, 180 );
+	btnStyle.states[ MU_STATE_DISABLED ].text_color = mu_color( 155, 120, 90, 195 );
+	btnStyle.states[ MU_STATE_DISABLED ].stroke_color = mu_color( 135, 85, 48, 145 );
 	btnStyle.states[ MU_STATE_DISABLED ].stroke_thickness = 1;
 	btnStyle.states[ MU_STATE_DISABLED ].corner_radii[ 0 ] = 4;
 	btnStyle.states[ MU_STATE_DISABLED ].corner_radii[ 1 ] = 4;

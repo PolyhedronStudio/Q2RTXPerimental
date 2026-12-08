@@ -129,98 +129,157 @@ void weapon_fists_secondary_fire( svg_base_edict_t *ent ) {
 }
 
 /**
-*   @brief  Processes responses to the user input.
+*	@brief	Processes user button inputs for fists (punching).
+*	@param	ent		Player client edict.
 **/
 static void Weapon_Fists_ProcessUserInput( svg_base_edict_t *ent ) {
-    if ( ent->client->userInput.pressedButtons & BUTTON_PRIMARY_FIRE ) {
-        SVG_Player_Weapon_SwitchMode( ent, WEAPON_MODE_PRIMARY_FIRING, fistsItemInfo.modeAnimations, false );
-        return;
-    } else if ( ent->client->userInput.pressedButtons & BUTTON_SECONDARY_FIRE ) {
-        SVG_Player_Weapon_SwitchMode( ent, WEAPON_MODE_SECONDARY_FIRING, fistsItemInfo.modeAnimations, false );
-        return;
-    }
+	/**
+	*	Sanity checks: ensure entity and client state are valid.
+	**/
+	if ( !ent || !ent->client ) {
+		return;
+	}
+
+	/**
+	*	Prevent input while drawing or holstering.
+	**/
+	if ( ent->client->weaponState.mode == WEAPON_MODE_DRAWING || ent->client->weaponState.mode == WEAPON_MODE_HOLSTERING ) {
+		return;
+	}
+
+	/**
+	*	Primary Fire: Left punch fist.
+	**/
+	if ( ( ent->client->userInput.pressedButtons | ent->client->userInput.heldButtons ) & BUTTON_PRIMARY_FIRE ) {
+		SVG_Player_Weapon_SwitchMode( ent, WEAPON_MODE_PRIMARY_FIRING, fistsItemInfo.modeAnimations, false );
+		return;
+	/**
+	*	Secondary Fire: Right punch fist.
+	**/
+	} else if ( ( ent->client->userInput.pressedButtons | ent->client->userInput.heldButtons ) & BUTTON_SECONDARY_FIRE ) {
+		SVG_Player_Weapon_SwitchMode( ent, WEAPON_MODE_SECONDARY_FIRING, fistsItemInfo.modeAnimations, false );
+		return;
+	}
 }
 
 /**
-*   @brief  Pistol Weapon 'State Machine'.
+*	@brief	Fists weapon think function acting as a state machine.
+*	@param	ent						Player client edict.
+*	@param	processUserInputOnly	True when called from usercmd processing to poll input only.
 **/
 void Weapon_Fists( svg_base_edict_t *ent, const bool processUserInputOnly ) {
-    // Process the animation frames of the mode we're in.
-    const bool isDoneAnimating = SVG_Player_Weapon_ProcessModeAnimation( ent, &fistsItemInfo.modeAnimations[ ent->client->weaponState.mode ] );
+	/**
+	*	Sanity checks: ensure entity and client state are valid.
+	**/
+	if ( !ent || !ent->client ) {
+		return;
+	}
 
-    // If IDLE or NOT ANIMATING, process user input.
-    if ( ent->client->weaponState.mode == WEAPON_MODE_IDLE 
-        || isDoneAnimating 
-        || processUserInputOnly == true ) {
-            // Respond to user input, which determines whether 
-            Weapon_Fists_ProcessUserInput( ent );
-    }
+	/**
+	*	Advance animation frames for the active mode.
+	**/
+	const bool isDoneAnimating = SVG_Player_Weapon_ProcessModeAnimation( ent, &fistsItemInfo.modeAnimations[ ent->client->weaponState.mode ] );
 
-    // Primary Fire, throws a left punch fist.
-    if ( ent->client->weaponState.mode == WEAPON_MODE_PRIMARY_FIRING ) {
-        // Play a sway sound at the start of the animation.
-        if ( ent->client->weaponState.animation.currentFrame == ent->client->weaponState.animation.startFrame ) {
-            std::string swayFile = "weapons/fists/sway0";
-            swayFile += std::to_string( irandom( 1, 5 ) );
-            swayFile += ".wav";
-            ent->client->weaponState.activeSound = gi.soundindex( swayFile.c_str() );
-            // Store the time we last 'primary fired'.
-            ent->client->weaponState.timers.lastPrimaryFire = level.time;
-        }
+	/**
+	*	Execute active weapon mode actions and completion transitions BEFORE processing new user input,
+	*	so punch/draw completions are never skipped by an immediate next-frame input.
+	**/
+	// Primary Fire: throws a left punch fist.
+	if ( ent->client->weaponState.mode == WEAPON_MODE_PRIMARY_FIRING ) {
+		// Play a sway sound once at the start of the punch animation.
+		if ( ent->client->weaponState.animation.currentFrame == ent->client->weaponState.animation.startFrame ) {
+			std::string swayFile = "weapons/fists/sway0";
+			swayFile += std::to_string( irandom( 1, 5 ) );
+			swayFile += ".wav";
+			ent->client->weaponState.activeSound = gi.soundindex( swayFile.c_str() );
+		}
 
-        // Since this logic is ran each frame, use a timer to wait out and stop the sway sound after 200ms.
-        if ( ent->client->weaponState.timers.lastPrimaryFire <= ( level.time - 200_ms ) ) {
-            ent->client->weaponState.activeSound = 0;
-        }
+		// Silence sway sound after 200ms has elapsed from animation start.
+		if ( level.time >= ent->client->weaponState.animation.startTime + 200_ms ) {
+			ent->client->weaponState.activeSound = 0;
+		}
 
-        // Fire the hit trace when the model is at its sweet spot for punching.
-        if ( ent->client->weaponState.animation.currentFrame == ent->client->weaponState.animation.startFrame + 8 ) {
-            // Swing the left fist.
-            weapon_fists_primary_fire( ent );
-        }
-    // Secondary Fire, throws a right punch fist.
-    } else if ( ent->client->weaponState.mode == WEAPON_MODE_SECONDARY_FIRING ) {
-        // Play a sway sound at the start of the animation.
-        if ( ent->client->weaponState.animation.currentFrame == ent->client->weaponState.animation.startFrame ) {
-            std::string swayFile = "weapons/fists/sway0";
-            swayFile += std::to_string( irandom( 1, 5 ) );
-            swayFile += ".wav";
-            ent->client->weaponState.activeSound = gi.soundindex( swayFile.c_str() );
-            // Store the time we last 'primary fired'.
-            ent->client->weaponState.timers.lastSecondaryFire = level.time;
-        }
+		// Fire hit trace once per swing when reaching or passing the sweet spot frame (+8).
+		if ( ent->client->weaponState.animation.currentFrame >= ent->client->weaponState.animation.startFrame + 8 ) {
+			if ( ent->client->weaponState.timers.lastPrimaryFire < ent->client->weaponState.animation.startTime ) {
+				weapon_fists_primary_fire( ent );
+				ent->client->weaponState.timers.lastPrimaryFire = level.time;
+			}
+		}
 
-        // Since this logic is ran each frame, use a timer to wait out and stop the sway sound after 200ms.
-        if ( ent->client->weaponState.timers.lastSecondaryFire <= ( level.time - 200_ms ) ) {
-            ent->client->weaponState.activeSound = 0;
-        }
+		// Once punch animation completes, transition back to idle.
+		if ( isDoneAnimating || level.time >= ent->client->weaponState.animation.endTime ) {
+			ent->client->weaponState.activeSound = 0;
+			SVG_Player_Weapon_SwitchMode( ent, WEAPON_MODE_IDLE, fistsItemInfo.modeAnimations, false );
+		}
+	// Secondary Fire: throws a right punch fist.
+	} else if ( ent->client->weaponState.mode == WEAPON_MODE_SECONDARY_FIRING ) {
+		// Play a sway sound once at the start of the punch animation.
+		if ( ent->client->weaponState.animation.currentFrame == ent->client->weaponState.animation.startFrame ) {
+			std::string swayFile = "weapons/fists/sway0";
+			swayFile += std::to_string( irandom( 1, 5 ) );
+			swayFile += ".wav";
+			ent->client->weaponState.activeSound = gi.soundindex( swayFile.c_str() );
+		}
 
-        // Fire the hit trace when the model is at its sweet spot for punching.
-        if ( ent->client->weaponState.animation.currentFrame == ent->client->weaponState.animation.startFrame + 14 ) {
-            // Swing the left fist.
-            weapon_fists_secondary_fire( ent );
-        }
-    // Draw Weapon:
-    } else if ( ent->client->weaponState.mode == WEAPON_MODE_DRAWING ) {
-        // Start playing drawing weapon sound at the very first frame.
-        if ( ent->client->weaponState.animation.currentFrame == ent->client->weaponState.animation.startFrame ) {
-            ent->client->weaponState.activeSound = gi.soundindex( "weapons/pistol/draw.wav" );
-            ent->client->weaponState.timers.lastDrawn = level.time;
-        }
-        // Enough time has passed, shutdown the sound.
-        if ( ent->client->weaponState.timers.lastDrawn <= level.time - 250_ms ) {
-            ent->client->weaponState.activeSound = 0;
-        }
-    // Holster Weapon:
-    } else if ( ent->client->weaponState.mode == WEAPON_MODE_HOLSTERING ) {
-        // Start playing holster weapon sound at the very first frame.
-        if ( ent->client->weaponState.animation.currentFrame == ent->client->weaponState.animation.startFrame ) {
-            ent->client->weaponState.activeSound = gi.soundindex( "weapons/pistol/holster.wav" );
-            ent->client->weaponState.timers.lastHolster = level.time;
-        }
-        // Enough time has passed, shutdown the sound.
-        if ( ent->client->weaponState.timers.lastHolster <= level.time - 250_ms ) {
-            ent->client->weaponState.activeSound = 0;
-        }
-    }
+		// Silence sway sound after 200ms has elapsed from animation start.
+		if ( level.time >= ent->client->weaponState.animation.startTime + 200_ms ) {
+			ent->client->weaponState.activeSound = 0;
+		}
+
+		// Fire hit trace once per swing when reaching or passing the sweet spot frame (+14).
+		if ( ent->client->weaponState.animation.currentFrame >= ent->client->weaponState.animation.startFrame + 14 ) {
+			if ( ent->client->weaponState.timers.lastSecondaryFire < ent->client->weaponState.animation.startTime ) {
+				weapon_fists_secondary_fire( ent );
+				ent->client->weaponState.timers.lastSecondaryFire = level.time;
+			}
+		}
+
+		// Once punch animation completes, transition back to idle.
+		if ( isDoneAnimating || level.time >= ent->client->weaponState.animation.endTime ) {
+			ent->client->weaponState.activeSound = 0;
+			SVG_Player_Weapon_SwitchMode( ent, WEAPON_MODE_IDLE, fistsItemInfo.modeAnimations, false );
+		}
+	// Draw Weapon:
+	} else if ( ent->client->weaponState.mode == WEAPON_MODE_DRAWING ) {
+		// Start playing drawing weapon sound at the very first frame.
+		if ( ent->client->weaponState.animation.currentFrame == ent->client->weaponState.animation.startFrame ) {
+			ent->client->weaponState.activeSound = gi.soundindex( "weapons/pistol/draw.wav" );
+			ent->client->weaponState.timers.lastDrawn = level.time;
+		}
+		// Enough time has passed, shutdown the sound.
+		if ( ent->client->weaponState.timers.lastDrawn <= ( level.time - 250_ms ) ) {
+			ent->client->weaponState.activeSound = 0;
+		}
+		// Once draw animation completes, transition to idle state so player can punch.
+		if ( isDoneAnimating || level.time >= ent->client->weaponState.animation.endTime ) {
+			ent->client->weaponState.activeSound = 0;
+			SVG_Player_Weapon_SwitchMode( ent, WEAPON_MODE_IDLE, fistsItemInfo.modeAnimations, false );
+		}
+	// Holster Weapon:
+	} else if ( ent->client->weaponState.mode == WEAPON_MODE_HOLSTERING ) {
+		// Start playing holster weapon sound at the very first frame.
+		if ( ent->client->weaponState.animation.currentFrame == ent->client->weaponState.animation.startFrame ) {
+			ent->client->weaponState.activeSound = gi.soundindex( "weapons/pistol/holster.wav" );
+			ent->client->weaponState.timers.lastHolster = level.time;
+		}
+		// Enough time has passed, shutdown the sound.
+		if ( ent->client->weaponState.timers.lastHolster <= ( level.time - 250_ms ) ) {
+			ent->client->weaponState.activeSound = 0;
+		}
+		// Failsafe: if holstering completed without a pending newweapon (e.g. cancelled switch), draw fists back up.
+		if ( !ent->client->newweapon && ( isDoneAnimating || level.time >= ent->client->weaponState.animation.endTime ) ) {
+			ent->client->weaponState.activeSound = 0;
+			SVG_Player_Weapon_SwitchMode( ent, WEAPON_MODE_DRAWING, fistsItemInfo.modeAnimations, true );
+		}
+	}
+
+	/**
+	*	Process user input if idle, done animating, or explicitly requested.
+	**/
+	if ( ent->client->weaponState.mode == WEAPON_MODE_IDLE 
+		|| isDoneAnimating 
+		|| processUserInputOnly == true ) {
+		Weapon_Fists_ProcessUserInput( ent );
+	}
 }

@@ -1,5 +1,7 @@
 models/v_wep/fists/fps_arms,
-models/v_wep/pistol/fps_arms:
+models/v_wep/pistol/fps_arms,
+models/v_wep/pistol_glock19/fps_arms,
+models/v_wep/pistol_beretta92/fps_arms:
 	texture_base textures/models/testdummy/skin_orange.dds
 	texture_normals textures/models/testdummy/skin_n.dds
 	base_factor 2.5
@@ -36,8 +38,82 @@ models/g_wep/pistol/pistol_grey_darker,
 models/g_wep/pistol/pistol_grey_dark,
 models/g_wep/pistol/pistol_brown_chestnut,
 models/g_wep/pistol/pistol_yellow_brass:
-	texture_base models/v_wep/pistol/pistolcolors.png
-	texture_normals models/v_wep/pistol/pistolcolors_n.png
+	texture_base models/v_wep/pistol_glock19/pistolcolors.png
+	texture_normals models/v_wep/pistol_glock19/pistolcolors_n.png
+	base_factor 1
+	kind CHROME
+	bump_scale 1.0
+	specular_factor 0.85
+	metalness_factor 1
+
+
+models/v_wep/pistol_glock19/muzzleflash:
+	texture_base models/v_wep/pistol_glock19/muzzleflash.png
+	texture_mask models/v_wep/pistol_glock19/muzzleflash_m.png
+	base_factor 2.5
+	specular_factor 1
+	kind UNLIT
+
+models/v_wep/pistol_glock19/pistol_black,
+models/v_wep/pistol_glock19/pistol_black_lighter,
+models/v_wep/pistol_glock19/pistol_grey_darker,
+models/v_wep/pistol_glock19/pistol_grey_dark,
+models/v_wep/pistol_glock19/pistol_brown_chestnut,
+models/v_wep/pistol_glock19/pistol_yellow_brass:
+	texture_base models/v_wep/pistol_glock19/pistolcolors.png
+	texture_normals models/v_wep/pistol_glock19/pistolcolors_n.png
+	base_factor 1
+	kind CHROME
+	bump_scale 0.65
+	specular_factor 0.0125
+	metalness_factor 0.25
+	roughness_override -1.0
+
+models/g_wep/pistol_glock19/pistol_black,
+models/g_wep/pistol_glock19/pistol_black_lighter,
+models/g_wep/pistol_glock19/pistol_grey_darker,
+models/g_wep/pistol_glock19/pistol_grey_dark,
+models/g_wep/pistol_glock19/pistol_brown_chestnut,
+models/g_wep/pistol_glock19/pistol_yellow_brass:
+	texture_base models/v_wep/pistol_glock19/pistolcolors.png
+	texture_normals models/v_wep/pistol_glock19/pistolcolors_n.png
+	base_factor 1
+	kind CHROME
+	bump_scale 1.0
+	specular_factor 0.85
+	metalness_factor 1
+
+
+models/v_wep/pistol_beretta92/muzzleflash:
+	texture_base models/v_wep/pistol_beretta92/muzzleflash.png
+	texture_mask models/v_wep/pistol_beretta92/muzzleflash_m.png
+	base_factor 2.5
+	specular_factor 1
+	kind UNLIT
+
+models/v_wep/pistol_beretta92/pistol_black,
+models/v_wep/pistol_beretta92/pistol_black_lighter,
+models/v_wep/pistol_beretta92/pistol_grey_darker,
+models/v_wep/pistol_beretta92/pistol_grey_dark,
+models/v_wep/pistol_beretta92/pistol_brown_chestnut,
+models/v_wep/pistol_beretta92/pistol_yellow_brass:
+	texture_base models/v_wep/pistol_beretta92/pistolcolors.png
+	texture_normals models/v_wep/pistol_beretta92/pistolcolors_n.png
+	base_factor 1
+	kind CHROME
+	bump_scale 0.65
+	specular_factor 0.0125
+	metalness_factor 0.25
+	roughness_override -1.0
+
+models/g_wep/pistol_beretta92/pistol_black,
+models/g_wep/pistol_beretta92/pistol_black_lighter,
+models/g_wep/pistol_beretta92/pistol_grey_darker,
+models/g_wep/pistol_beretta92/pistol_grey_dark,
+models/g_wep/pistol_beretta92/pistol_brown_chestnut,
+models/g_wep/pistol_beretta92/pistol_yellow_brass:
+	texture_base models/v_wep/pistol_beretta92/pistolcolors.png
+	texture_normals models/v_wep/pistol_beretta92/pistolcolors_n.png
 	base_factor 1
 	kind CHROME
 	bump_scale 1.0

@@ -67,13 +67,21 @@ void SVG_Player_InitPersistantData( svg_base_edict_t *ent, svg_client_t *client 
     client->pers.inventory[ client->pers.selected_item ] = 1;
 
     // Find the Pistol item, add it to our inventory and appoint it as the selected weapon.
-    const gitem_t *item_pistol = SVG_Item_FindByPickupName( "Pistol" );
+	const gitem_t *item_pistol = SVG_Item_FindByClassName( "weapon_pistol_glock19" );
     client->pers.selected_item = ITEM_INDEX( item_pistol );
     client->pers.inventory[ client->pers.selected_item ] = 1;
     // Assign it as our selected weapon.
     client->pers.weapon = item_pistol;
     // Give it a single full clip of ammo.
     client->pers.weapon_clip_ammo[ client->pers.weapon->weapon_index ] = item_pistol->clip_capacity;
+
+	// Add the secondary pistol (Beretta 92) into inventory with a full clip.
+	const gitem_t *item_beretta92 = SVG_Item_FindByClassName( "weapon_pistol_beretta92" );
+	if ( item_beretta92 ) {
+		const int32_t berettaIndex = ITEM_INDEX( item_beretta92 );
+		client->pers.inventory[ berettaIndex ] = 1;
+		client->pers.weapon_clip_ammo[ item_beretta92->weapon_index ] = item_beretta92->clip_capacity;
+	}
     // And some extra bullets to reload with.
     ent->client->ammo_index = ITEM_INDEX( SVG_Item_FindByPickupName( ent->client->pers.weapon->ammo ) );
     client->pers.inventory[ ent->client->ammo_index ] = 78;

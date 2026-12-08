@@ -317,6 +317,22 @@ SET(SRC_BASEQ2RTXP_SVGAME
 
 	baseq2rtxp/svgame/monsters/svg_mmove.cpp
 	baseq2rtxp/svgame/monsters/svg_mmove_slidemove.cpp
+    
+	baseq2rtxp/svgame/nav/nav_cover_debug.cpp
+	baseq2rtxp/svgame/nav/nav_cover_generate.cpp
+	baseq2rtxp/svgame/nav/nav_cover_query.cpp
+	baseq2rtxp/svgame/nav/nav_csg.cpp
+	baseq2rtxp/svgame/nav/nav_debug.cpp
+	baseq2rtxp/svgame/nav/nav_debug_draw.cpp
+	baseq2rtxp/svgame/nav/nav_generate.cpp
+	baseq2rtxp/svgame/nav/nav_kdtree_builder.cpp
+	baseq2rtxp/svgame/nav/nav_path.cpp
+	baseq2rtxp/svgame/nav/nav_perf.cpp
+	baseq2rtxp/svgame/nav/nav_corner_capture.cpp
+	baseq2rtxp/svgame/nav/nav_persistence.cpp
+	baseq2rtxp/svgame/nav/nav_sector_graph.cpp
+	baseq2rtxp/svgame/nav/nav_thread.cpp
+	baseq2rtxp/svgame/nav/nav_worker.cpp
 
 	baseq2rtxp/svgame/save/svg_save_field_descriptor.cpp
 	baseq2rtxp/svgame/save/svg_save_funcptr_instance.cpp
@@ -335,23 +351,8 @@ SET(SRC_BASEQ2RTXP_SVGAME
 	baseq2rtxp/svgame/player/svg_player_weapon.cpp
 
 	baseq2rtxp/svgame/weapons/svg_weapon_fists.cpp
-	baseq2rtxp/svgame/weapons/svg_weapon_pistol.cpp
-	
-	baseq2rtxp/svgame/nav/nav_cover_debug.cpp
-	baseq2rtxp/svgame/nav/nav_cover_generate.cpp
-	baseq2rtxp/svgame/nav/nav_cover_query.cpp
-	baseq2rtxp/svgame/nav/nav_csg.cpp
-	baseq2rtxp/svgame/nav/nav_debug.cpp
-	baseq2rtxp/svgame/nav/nav_debug_draw.cpp
-	baseq2rtxp/svgame/nav/nav_generate.cpp
-	baseq2rtxp/svgame/nav/nav_kdtree_builder.cpp
-	baseq2rtxp/svgame/nav/nav_path.cpp
-	baseq2rtxp/svgame/nav/nav_perf.cpp
-	baseq2rtxp/svgame/nav/nav_corner_capture.cpp
-	baseq2rtxp/svgame/nav/nav_persistence.cpp
-	baseq2rtxp/svgame/nav/nav_sector_graph.cpp
-	baseq2rtxp/svgame/nav/nav_thread.cpp
-	baseq2rtxp/svgame/nav/nav_worker.cpp
+	baseq2rtxp/svgame/weapons/svg_weapon_pistol_glock19.cpp
+    baseq2rtxp/svgame/weapons/svg_weapon_pistol_beretta92.cpp
 )
 SET(HEADERS_BASEQ2RTXP_SVGAME
 	baseq2rtxp/svgame/svg_chase.h
@@ -386,27 +387,6 @@ SET(HEADERS_BASEQ2RTXP_SVGAME
 	baseq2rtxp/svgame/memory/svg_zone_allocator.h
 	baseq2rtxp/svgame/memory/svg_containers.h
 	baseq2rtxp/svgame/memory/svg_containers_test.h
-
-	baseq2rtxp/svgame/nav/nav_containers.h
-	baseq2rtxp/svgame/nav/nav_core.h
-	baseq2rtxp/svgame/nav/nav_cover_debug.h
-	baseq2rtxp/svgame/nav/nav_cover_generate.h
-	baseq2rtxp/svgame/nav/nav_cover_query.h
-	baseq2rtxp/svgame/nav/nav_cover_types.h
-	baseq2rtxp/svgame/nav/nav_csg.h
-	baseq2rtxp/svgame/nav/nav_debug.h
-	baseq2rtxp/svgame/nav/nav_generate.h
-	baseq2rtxp/svgame/nav/nav_kdtree_builder.h
-	baseq2rtxp/svgame/nav/nav_perf.h
-	baseq2rtxp/svgame/nav/nav_persistence.h
-	baseq2rtxp/svgame/nav/nav_thread.h
-	baseq2rtxp/svgame/nav/nav_types.h
-
-    baseq2rtxp/svgame/lua/svg_lua_callfunction.hpp
-	baseq2rtxp/svgame/lua/svg_lua_signals.hpp
-	
-	baseq2rtxp/svgame/lua/svg_lua_gamelib.hpp
-	baseq2rtxp/svgame/lua/svg_lua_medialib.hpp
 
 	baseq2rtxp/svgame/entities/func/svg_func_areaportal.h
 	baseq2rtxp/svgame/entities/func/svg_func_button.h
@@ -471,14 +451,35 @@ SET(HEADERS_BASEQ2RTXP_SVGAME
 	baseq2rtxp/svgame/entities/svg_player_edict.h
 	baseq2rtxp/svgame/entities/svg_worldspawn_edict.h
 	baseq2rtxp/svgame/entities/svg_entities_pushermove.h
+    	
+	baseq2rtxp/svgame/lua/svg_lua_gamelib.hpp
+	baseq2rtxp/svgame/lua/svg_lua_medialib.hpp
 
 	baseq2rtxp/svgame/gamemodes/svg_gm_basemode.h
 	baseq2rtxp/svgame/gamemodes/svg_gm_cooperative.h
 	baseq2rtxp/svgame/gamemodes/svg_gm_deathmatch.h
 	baseq2rtxp/svgame/gamemodes/svg_gm_singleplayer.h
+    
+    baseq2rtxp/svgame/lua/svg_lua_callfunction.hpp
+	baseq2rtxp/svgame/lua/svg_lua_signals.hpp
 
    	baseq2rtxp/svgame/monsters/svg_mmove.h
 	baseq2rtxp/svgame/monsters/svg_mmove_slidemove.h
+    
+	baseq2rtxp/svgame/nav/nav_containers.h
+	baseq2rtxp/svgame/nav/nav_core.h
+	baseq2rtxp/svgame/nav/nav_cover_debug.h
+	baseq2rtxp/svgame/nav/nav_cover_generate.h
+	baseq2rtxp/svgame/nav/nav_cover_query.h
+	baseq2rtxp/svgame/nav/nav_cover_types.h
+	baseq2rtxp/svgame/nav/nav_csg.h
+	baseq2rtxp/svgame/nav/nav_debug.h
+	baseq2rtxp/svgame/nav/nav_generate.h
+	baseq2rtxp/svgame/nav/nav_kdtree_builder.h
+	baseq2rtxp/svgame/nav/nav_perf.h
+	baseq2rtxp/svgame/nav/nav_persistence.h
+	baseq2rtxp/svgame/nav/nav_thread.h
+	baseq2rtxp/svgame/nav/nav_types.h
 
 	baseq2rtxp/svgame/player/svg_player_client.h
 	baseq2rtxp/svgame/player/svg_player_hud.h

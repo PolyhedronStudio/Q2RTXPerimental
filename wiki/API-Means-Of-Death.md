@@ -78,7 +78,7 @@ void svg_weapon_fists_t::Fire() {
 
 **Usage:**
 ```cpp
-void svg_weapon_pistol_t::Fire() {
+void svg_weapon_pistol_glock19_t::Fire() {
     Fire_Bullet(start, forward, damage, kick, 
                 hspread, vspread, MEANS_OF_DEATH_HIT_PISTOL);
 }

@@ -6,7 +6,7 @@
 *
 ********************************************************************/
 #include "sharedgame/sg_items.h"
-#include <cstring>
+
 
 /**
 *	Master Item List:
@@ -20,10 +20,11 @@ sg_item_t sg_ItemList[] = {
 		.classname = nullptr
 	},
 
-	//********************************************************
-	//  Weapon Items:                                       **
-	//********************************************************
-
+	/********************************************************
+	*
+	*	Weapon Items:                                       
+	*
+	*********************************************************/
 	//
 	//   classname(weapon_fists)
 	//   Category #1: Melee, Slot 0
@@ -40,6 +41,7 @@ sg_item_t sg_ItemList[] = {
 		.world_model_flags = 0,
 		.view_model = "models/v_wep/fists/tris.iqm",
 		.icon = "w_blaster",
+		.weaponbar_icon = "pics/hud/_hud_wpbar00_fists.tga",
 		.pickup_name = "Fists",
 		.count_width = 0,
 		.quantity = 0,
@@ -55,39 +57,104 @@ sg_item_t sg_ItemList[] = {
 	},
 
 	//
-	//   classname(weapon_pistol)
-	//   Category #2: Pistols, Slot 0
+	//   classname(weapon_pistol_glock19)
+	//   Category #2: Pistols(Glock19), Slot 0
 	//
 	{
-		.classname = "weapon_pistol",
+		//! Entity classname matching the server-side item definition for the item to spawn.
+		.classname = "weapon_pistol_glock19",
+		//! Server-side function pointers are set in SVG_InitItems() for SVGame.
 		.precached = nullptr,
 		.pickup = nullptr,
 		.use = nullptr,
 		.drop = nullptr,
 		.weaponthink = nullptr,
+		//! Sound to play when the item is picked up.
 		.pickup_sound = "items/weaponry_pickup.wav",
-		.world_model = "models/g_wep/pistol/tris.iqm",
+		//! Path to the world model for the item (used in the world).
+		.world_model = "models/g_wep/pistol_glock19/tris.iqm",
+		//! World model entity flags (e.g., EF_ROTATE for spinning).
 		.world_model_flags = 0x00000001, // EF_ROTATE
-		.view_model = "models/v_wep/pistol/tris.iqm",
-		.icon = "w_blaster",
-		.pickup_name = "Pistol",
+		//! Path to the view model for the weapon (used in first-person view).
+		.view_model = "models/v_wep/pistol_glock19/tris.iqm",
+		//! Path to the icon image for the HUD (e.g., "pics/w_blaster.tga").
+		.icon = nullptr, //"w_blaster",
+		.weaponbar_icon = "pics/hud/_hud_wpbar01_00_9mm_glock19.tga",
+		//! User-visible pickup name for the item.
+		.pickup_name = "Glock19",
+		//! Number of digits to display by icon (for ammo count).
 		.count_width = 0,
 		.quantity = 1,
 		.clip_capacity = 13,
-		.ammo = "Pistol Bullets",
+		//! Name of the ammo type used by this weapon (e.g., "9MM Pistol Bullets").
+		.ammo = "9MM Pistol Bullets",
+		//! Item flags indicating properties (e.g., weapon, stay in coop).
 		.flags = ITEM_FLAG_WEAPON | ITEM_FLAG_STAY_COOP,
-		.weapon_index = WEAP_PISTOL,
+		.weapon_index = WEAP_PISTOL_GLOCK19,
+		//! Category for weapon selector menu (1..7).
 		.category = WEAPON_CATEGORY_PISTOLS,
+		//! Slot index within category (0..N).
 		.category_slot = 0,
+		//! Pointer to item category/type specific info (can be nullptr).
 		.info = nullptr,
-		.tag = ITEM_TAG_WEAPON_PISTOL,
-		.precaches = "models/g_wep/pistol/tris.iqm models/v_wep/pistol/tris.iqm items/weaponry_pickup.wav weapons/pistol/draw.wav weapons/pistol/holster.wav weapons/pistol/fire1.wav weapons/pistol/fire2.wav weapons/pistol/fire3.wav weapons/pistol/reload.wav weapons/pistol/noammo.wav"
+		//! Identifier for the item's category/type.
+		.tag = ITEM_TAG_WEAPON_PISTOL_GLOCK19,
+		//! String of all models, sounds, and images this item will use and needs to precache.
+		.precaches = "models/g_wep/pistol_glock19/tris.iqm models/v_wep/pistol_glock19/tris.iqm items/weaponry_pickup.wav weapons/pistol/draw.wav weapons/pistol/holster.wav weapons/pistol/fire1.wav weapons/pistol/fire2.wav weapons/pistol/fire3.wav weapons/pistol/reload.wav weapons/pistol/noammo.wav"
 	},
 
-	//********************************************************
-	//  Ammo Items:                                         **
-	//********************************************************
+	//
+	//   classname(weapon_pistol_beretta92)
+	//   Category #2: Pistols(Beretta92), Slot 1
+	//
+	{
+		//! Entity classname matching the server-side item definition for the item to spawn.
+		.classname = "weapon_pistol_beretta92",
+		//! Server-side function pointers are set in SVG_InitItems() for SVGame.
+		.precached = nullptr,
+		.pickup = nullptr,
+		.use = nullptr,
+		.drop = nullptr,
+		.weaponthink = nullptr,
+		//! Sound to play when the item is picked up.
+		.pickup_sound = "items/weaponry_pickup.wav",
+		//! Path to the world model for the item (used in the world).
+		.world_model = "models/g_wep/pistol_beretta92/tris.iqm",
+		//! World model entity flags (e.g., EF_ROTATE for spinning).
+		.world_model_flags = 0x00000001, // EF_ROTATE
+		//! Path to the view model for the weapon (used in first-person view).
+		.view_model = "models/v_wep/pistol_beretta92/tris.iqm",
+		//! Path to the icon image for the HUD (e.g., "pics/w_blaster.tga").
+		.icon = nullptr, // "w_blaster",
+		.weaponbar_icon = "pics/hud/_hud_wpbar01_01_9mm_beretta92.tga",
+		//! User-visible pickup name for the item.
+		.pickup_name = "Beretta92",
+		//! Number of digits to display by icon (for ammo count).
+		.count_width = 0,
+		.quantity = 1,
+		.clip_capacity = 26,
+		//! Name of the ammo type used by this weapon (e.g., "9MM Pistol Bullets").
+		.ammo = "9MM Pistol Bullets",
+		//! Item flags indicating properties (e.g., weapon, stay in coop).
+		.flags = ITEM_FLAG_WEAPON | ITEM_FLAG_STAY_COOP,
+		.weapon_index = WEAP_PISTOL_BERETTA92,
+		//! Category for weapon selector menu (1..7).
+		.category = WEAPON_CATEGORY_PISTOLS,
+		//! Slot index within category (0..N).
+		.category_slot = 1,
+		//! Pointer to item category/type specific info (can be nullptr).
+		.info = nullptr,
+		//! Identifier for the item's category/type.
+		.tag = ITEM_TAG_WEAPON_PISTOL_BERETTA92,
+		//! String of all models, sounds, and images this item will use and needs to precache.
+		.precaches = "models/g_wep/pistol_beretta92/tris.iqm models/v_wep/pistol_beretta92/tris.iqm items/weaponry_pickup.wav weapons/pistol/draw.wav weapons/pistol/holster.wav weapons/pistol/fire1.wav weapons/pistol/fire2.wav weapons/pistol/fire3.wav weapons/pistol/reload.wav weapons/pistol/noammo.wav"
+	},
 
+	/********************************************************
+	*
+	*	Ammo Items:
+	*
+	*********************************************************/
 	//
 	//   classname(ammo_bullets_pistol)
 	//
@@ -103,7 +170,8 @@ sg_item_t sg_ItemList[] = {
 		.world_model_flags = 0,
 		.view_model = nullptr,
 		.icon = "a_bullets",
-		.pickup_name = "Pistol Bullets",
+		.weaponbar_icon = nullptr,
+		.pickup_name = "9MM Pistol Bullets",
 		.count_width = 3,
 		.quantity = 50,
 		.clip_capacity = 0,
@@ -132,6 +200,7 @@ sg_item_t sg_ItemList[] = {
 		.world_model_flags = 0,
 		.view_model = nullptr,
 		.icon = "a_bullets",
+		.weaponbar_icon = nullptr,
 		.pickup_name = "Rifle Bullets",
 		.count_width = 3,
 		.quantity = 50,
@@ -161,6 +230,7 @@ sg_item_t sg_ItemList[] = {
 		.world_model_flags = 0,
 		.view_model = nullptr,
 		.icon = "a_bullets",
+		.weaponbar_icon = nullptr,
 		.pickup_name = "SMG Bullets",
 		.count_width = 3,
 		.quantity = 50,
@@ -190,6 +260,7 @@ sg_item_t sg_ItemList[] = {
 		.world_model_flags = 0,
 		.view_model = nullptr,
 		.icon = "a_bullets",
+		.weaponbar_icon = nullptr,
 		.pickup_name = "Sniper Bullets",
 		.count_width = 3,
 		.quantity = 50,
@@ -219,6 +290,7 @@ sg_item_t sg_ItemList[] = {
 		.world_model_flags = 0,
 		.view_model = nullptr,
 		.icon = "a_shells",
+		.weaponbar_icon = nullptr,
 		.pickup_name = "Shotgun Shells",
 		.count_width = 3,
 		.quantity = 10,
@@ -233,9 +305,13 @@ sg_item_t sg_ItemList[] = {
 		.precaches = "models/items/ammo/shells_shotgun/tris.iqm items/weaponry_pickup.wav"
 	},
 
-	//********************************************************
-	//  Health Items:                                       **
-	//********************************************************
+
+
+	/********************************************************
+	*
+	*	Health Items:
+	*
+	*********************************************************/
 	{
 		.classname = nullptr,
 		.precached = nullptr,
@@ -248,6 +324,7 @@ sg_item_t sg_ItemList[] = {
 		.world_model_flags = 0,
 		.view_model = nullptr,
 		.icon = "i_health",
+		.weaponbar_icon = nullptr,
 		.pickup_name = "Health",
 		.count_width = 3,
 		.quantity = 0,
@@ -262,9 +339,11 @@ sg_item_t sg_ItemList[] = {
 		.precaches = "items/weaponry_pickup.wav items/s_health.wav items/n_health.wav items/l_health.wav items/m_health.wav"
 	},
 
-	//********************************************************
-	//  End of list marker:                                 **
-	//********************************************************
+	/********************************************************
+	*
+	*	END Of List MARKER:
+	*
+	*********************************************************/
 	{
 		.classname = nullptr
 	}

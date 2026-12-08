@@ -4426,7 +4426,7 @@
 }
 // entity 27
 {
-"classname" "weapon_pistol"
+"classname" "weapon_pistol_glock19"
 "origin" "-288 0 136"
 }
 // entity 28
